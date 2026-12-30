@@ -1,0 +1,9 @@
+SKU,Nama_Produk,Rack_ID,Berat_Unit_kg,Tara_kg,Permintaan_Harian,Lead_Time_Hari,Safety_Stock,ROP,Qty_Pesan
+SKU001,Beras Premium 5kg,R01,5.0,2.0,20,3,30,90,200
+SKU002,Minyak Goreng 1L,R02,0.92,1.5,35,2,40,110,300
+SKU003,Gula Pasir 1kg,R03,1.0,1.5,30,2,35,95,250
+SKU004,Tepung Terigu 1kg,R04,1.0,1.5,18,3,25,79,180
+SKU005,Mi Instan (dus),R05,3.4,2.0,12,3,15,51,120
+SKU006,Kopi Sachet (renceng),R06,0.25,0.8,25,4,30,130,220
+SKU007,Teh Celup (kotak),R07,0.06,0.8,15,4,20,80,150
+SKU008,Susu Kental Manis,R08,0.37,1.0,22,3,30,96,200

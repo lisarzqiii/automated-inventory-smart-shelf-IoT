@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8">
+<title>Dashboard Smart Shelf CV Pantura</title>
+<meta name="claude:search" content="Dashboard stok interaktif dari data sensor rak simulasi. Pengguna memilih tanggal dan produk untuk melihat status Safe, Reorder, Critical, grafik stok, penjualan, dan daftar pesan ulang.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{--bg:#f4f5f2;--c:#fff;--t:#1d2420;--m:#667069;--g:#1f8a5b;--y:#b7791f;--r:#c0392b;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131714;--c:#1d231f;--t:#e8ede9;--m:#98a39c;--g:#4cc38a;--y:#e0a84a;--r:#f0776a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#131714;--c:#1d231f;--t:#e8ede9;--m:#98a39c;--g:#4cc38a;--y:#e0a84a;--r:#f0776a;color-scheme:dark}
+body{margin:0;padding:16px;background:var(--bg);color:var(--t);font:14px system-ui,sans-serif;max-width:960px;margin:auto}
+h1{font-size:20px;margin:0}h2{font-size:14px;margin:0 0 8px}small{color:var(--m)}
+.card{background:var(--c);border-radius:10px;padding:14px;margin-top:12px;overflow-x:auto}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.k .card{margin:0}.k b{font-size:26px;display:block}
+.k{margin-top:12px}input[type=range]{width:100%}button,select{font:inherit;padding:6px 12px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:6px}tr[data-i]{cursor:pointer}tr.on{outline:2px solid var(--m)}
+.Safe{color:var(--g)}.Reorder{color:var(--y)}.Critical{color:var(--r)}svg{width:100%;height:auto;fill:var(--m);font-size:11px}</style>
+<h1>Smart Shelf Dashboard</h1><small>CV Pantura Grosir Sembako · data sensor simulasi, November 2026 (batch)</small>
+<div class="card"><b id="tg"></b> <button id="play">▶ Putar simulasi</button><input id="day" type="range" min="0" max="29" value="29" aria-label="Tanggal"></div>
+<div class="k" id="kpi"></div>
+<div class="card" id="alert"></div>
+<div class="card"><h2>Status stok (klik baris untuk grafik)</h2><table id="tb"></table></div>
+<div class="card"><h2 id="h1"></h2><svg id="line" viewBox="0 0 600 220"></svg><small>Garis kuning = ROP, merah = safety stock</small></div>
+<div class="card"><h2>Total unit terjual sampai tanggal terpilih</h2><svg id="bar" viewBox="0 0 600 210"></svg></div>
+<script>const D=[["SKU001","Beras Premium 5kg","R01",30,90,200,[177,153,136,118,100,83,58,40,219,194,173,153,133,117,99,78,61,43,220,198,174,155,136,121,101,82,62,44,220,200],[23,24,17,18,18,17,25,18,21,25,21,20,20,16,18,21,17,18,23,22,24,19,19,15,20,19,20,18,24,20]],["SKU002","Minyak Goreng 1L","R02",40,110,300,[258,222,184,155,120,83,41,315,275,234,195,157,119,88,64,324,294,255,223,190,154,115,85,48,12,282,251,216,182,152],[42,36,38,29,35,37,42,26,40,41,39,38,38,31,24,40,30,39,32,33,36,39,30,37,36,30,31,35,34,30]],["SKU003","Gula Pasir 1kg","R03",35,95,250,[221,194,163,136,105,76,47,12,231,195,161,144,119,80,46,261,227,193,166,137,114,86,57,262,230,200,174,141,105,78],[29,27,31,27,31,29,29,35,31,36,34,17,25,39,34,35,34,34,27,29,23,28,29,45,32,30,26,33,36,27]],["SKU004","Tepung Terigu 1kg","R04",25,79,180,[161,142,124,110,94,81,63,44,22,187,169,153,135,115,96,79,64,50,25,184,166,147,132,113,97,75,56,35,15,170],[19,19,18,14,16,13,18,19,22,15,18,16,18,20,19,17,15,14,25,21,18,19,15,19,16,22,19,21,20,25]],["SKU005","Mi Instan (dus)","R05",15,51,120,[96,84,74,61,47,32,20,127,114,101,91,78,67,55,42,30,18,126,116,101,94,81,69,56,43,32,19,7,115,102],[14,12,10,13,14,15,12,13,13,13,10,13,11,12,13,12,12,12,10,15,7,13,12,13,13,11,13,12,12,13]],["SKU006","Kopi Sachet (renceng)","R06",30,130,220,[198,175,149,124,93,60,33,221,196,170,148,121,94,64,36,229,209,186,164,135,111,86,64,42,240,211,184,160,147,121],[22,23,26,25,31,33,27,32,25,26,22,27,27,30,28,27,20,23,22,29,24,25,22,22,22,29,27,24,13,26]],["SKU007","Teh Celup (kotak)","R07",20,80,150,[130,117,102,86,72,56,42,25,159,144,130,115,98,83,69,55,39,24,10,146,128,107,96,82,67,53,39,23,156,142],[20,13,15,16,14,16,14,17,16,15,14,15,17,15,14,14,16,15,14,14,18,21,11,14,15,14,14,16,17,14]],["SKU008","Susu Kental Manis","R08",30,96,200,[155,127,102,83,62,38,214,191,167,137,113,93,70,54,231,210,187,165,143,122,98,81,58,33,215,194,168,150,131,105],[25,28,25,19,21,24,24,23,24,30,24,20,23,16,23,21,23,22,22,21,24,17,23,25,18,21,26,18,19,26]]];let s=2,d=29,T;const $=i=>document.getElementById(i);
+const st=(x,i)=>x[6][i]<=x[3]?'Critical':x[6][i]<=x[4]?'Reorder':'Safe';
+function draw(){$('tg').textContent=(d+1)+' November 2026';$('day').value=d;
+let n={Safe:0,Reorder:0,Critical:0};D.forEach(x=>n[st(x,d)]++);
+let sold=D.reduce((a,x)=>a+x[7][d],0);
+$('kpi').innerHTML=Object.entries(n).map(([k,v])=>`<div class="card ${k}">SKU ${k}<b>${v}</b></div>`).join('')+`<div class="card">Terjual hari ini<b>${sold}</b></div>`;
+let a=D.filter(x=>st(x,d)!='Safe');
+$('alert').innerHTML='<h2>Alert & pesan ulang otomatis (simulasi)</h2>'+(a.length?a.map(x=>`<div class="${st(x,d)}">⚠ ${st(x,d)}: ${x[1]} sisa ${x[6][d]}. Draf pesanan ${x[5]} unit.</div>`).join(''):'<div class="Safe">✓ Semua stok aman.</div>');
+$('tb').innerHTML='<tr><th>Rak</th><th>Produk</th><th>Stok</th><th>ROP</th><th>Safety</th><th>Status</th></tr>'+D.map((x,i)=>`<tr data-i="${i}" class="${i==s?'on':''}"><td>${x[2]}</td><td>${x[1]}</td><td>${x[6][d]}</td><td>${x[4]}</td><td>${x[3]}</td><td class="${st(x,d)}">● ${st(x,d)}</td></tr>`).join('');
+let x=D[s],max=Math.max(...x[6],x[4])*1.1,X=i=>40+i*19,Y=v=>190-v/max*180;
+$('h1').textContent='Tren stok: '+x[1];
+const h=(v,c)=>`<line x1="40" x2="591" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--${c})" stroke-dasharray="5"/><text x="0" y="${Y(v)+4}">${v}</text>`;
+$('line').innerHTML=h(x[4],'y')+h(x[3],'r')+`<polyline fill="none" stroke="var(--g)" stroke-width="2.5" points="${x[6].slice(0,d+1).map((v,i)=>X(i)+','+Y(v))}"/><circle cx="${X(d)}" cy="${Y(x[6][d])}" r="4"/><text x="40" y="212">1 Nov</text><text x="555" y="212">30 Nov</text>`;
+let tot=D.map(x=>x[7].slice(0,d+1).reduce((a,b)=>a+b,0)),m=Math.max(...tot);
+$('bar').innerHTML=tot.map((v,i)=>`<text x="0" y="${i*26+16}">${D[i][1]}</text><rect x="170" y="${i*26+5}" width="${v/m*380}" height="15" fill="var(--g)"/><text x="${176+v/m*380}" y="${i*26+16}">${v}</text>`).join('')}
+$('day').oninput=e=>{d=+e.target.value;draw()};
+$('tb').onclick=e=>{let r=e.target.closest('tr[data-i]');if(r){s=+r.dataset.i;draw()}};
+$('play').onclick=()=>{if(T){clearInterval(T);T=0;$('play').textContent='▶ Putar simulasi';return}if(d==29)d=0;$('play').textContent='⏸ Jeda';draw();T=setInterval(()=>{if(d==29){$('play').click();return}d++;draw()},600)};
+draw()</script>
